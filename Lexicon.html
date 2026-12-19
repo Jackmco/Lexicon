@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4A5E3A">
+<style>[hidden]{display:none!important}</style>
+<title>Lexicon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap">
+
+<style>
+/* ── Design tokens ─────────────────────────────────────────────
+   Layout: single-column app with sticky nav, full-height panels
+   Palette: earthy olive + warm parchment, botanical personality
+   Type: Playfair Display (display/serif) + DM Sans (UI/body)
+   ─────────────────────────────────────────────────────────────*/
+:root {
+  /* Olive greens */
+  --olive-deep:   #2D3B2A;
+  --olive-mid:    #4A5E3A;
+  --olive-muted:  #6B7E5A;
+  --olive-soft:   #A5B891;
+  --olive-pale:   #D4DEC8;
+  --olive-whisper:#EEF2E8;
+
+  /* Earthy accents */
+  --earth-warm:   #8B6914;
+  --earth-amber:  #C49A2A;
+  --earth-sienna: #7A4F3A;
+  --earth-blush:  #D4A07A;
+
+  /* Surfaces */
+  --bg:           #F7F4EE;
+  --bg-card:      #FDFBF7;
+  --bg-sunken:    #EDE9E0;
+  --border:       #C8C0B0;
+  --border-light: #E0D8CC;
+
+  /* Text */
+  --text-primary:   #1E2918;
+  --text-secondary: #4A4A3A;
+  --text-muted:     #7A7A6A;
+  --text-inverse:   #F7F4EE;
+
+  /* States */
+  --correct:   #3D6B3A;
+  --correct-bg:#D4E8D0;
+  --wrong:     #8B3A2A;
+  --wrong-bg:  #EEDDD8;
+  --warn:      #7A5A14;
+  --warn-bg:   #F0E4C0;
+
+  color-scheme: light;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-ui: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --r: 10px;
+  --r-lg: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --olive-deep:   #A5B891;
+    --olive-mid:    #8FA87A;
+    --olive-muted:  #728060;
+    --olive-soft:   #4A5E3A;
+    --olive-pale:   #2D3B2A;
+    --olive-whisper:#1E2918;
+    --earth-warm:   #C49A2A;
+    --earth-amber:  #E8C060;
+    --earth-sienna: #D4A07A;
+    --earth-blush:  #A87050;
+    --bg:           #161C12;
+    --bg-card:      #1E261A;
+    --bg-sunken:    #131910;
+    --border:       #3A4A30;
+    --border-light: #2A3824;
+    --text-primary:   #E8F0DC;
+    --text-secondary: #B8C8A8;
+    --text-muted:     #7A9068;
+    --text-inverse:   #161C12;
+    --correct:   #6BBF68;
+    --correct-bg:#1A3018;
+    --wrong:     #D4785A;
+    --wrong-bg:  #2E1810;
+    --warn:      #D4A030;
+    --warn-bg:   #2A2008;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --olive-deep:   #A5B891;
+  --olive-mid:    #8FA87A;
+  --olive-muted:  #728060;
+  --olive-soft:   #4A5E3A;
+  --olive-pale:   #2D3B2A;
+  --olive-whisper:#1E2918;
+  --earth-warm:   #C49A2A;
+  --earth-amber:  #E8C060;
+  --earth-sienna: #D4A07A;
+  --earth-blush:  #A87050;
+  --bg:           #161C12;
+  --bg-card:      #1E261A;
+  --bg-sunken:    #131910;
+  --border:       #3A4A30;
+  --border-light: #2A3824;
+  --text-primary:   #E8F0DC;
+  --text-secondary: #B8C8A8;
+  --text-muted:     #7A9068;
+  --text-inverse:   #161C12;
+  --correct:   #6BBF68;
+  --correct-bg:#1A3018;
+  --wrong:     #D4785A;
+  --wrong-bg:  #2E1810;
+  --warn:      #D4A030;
+  --warn-bg:   #2A2008;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  background: var(--bg);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+/* ── App shell ── */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* ── Top nav ── */
+#topnav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: max(env(safe-area-inset-top,0px),12px) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-light);
+  flex-shrink: 0;
+  position: sticky;
+  top: env(safe-area-inset-top,0px);
+  z-index: 10;
+}
+
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--olive-mid);
+  letter-spacing: -0.02em;
+  margin-right: auto;
+  padding-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-logo-leaf {
+  font-size: 18px;
+}
+
+.nav-tab {
+  background: none;
+  border: none;
+  padding: 10px 14px 11px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+  white-space: nowrap;
+}
+.nav-tab.active {
+  color: var(--olive-mid);
+  border-bottom-color: var(--olive-mid);
+}
+.nav-tab:hover:not(.active) { color: var(--text-secondary); }
+
+/* ── Panels ── */
+.panel {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+}
+.panel.active { display: block; }
+
+/* ── Cards ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: var(--r);
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, transform .08s;
+  text-align: center;
+  justify-content: center;
+}
+.btn:hover { background: var(--bg-sunken); border-color: var(--border); }
+.btn:active { transform: scale(.98); }
+.btn-primary {
+  background: var(--olive-mid);
+  border-color: var(--olive-mid);
+  color: var(--text-inverse);
+}
+.btn-primary:hover { background: var(--olive-deep); border-color: var(--olive-deep); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-icon {
+  width: 40px; height: 40px; padding: 0;
+  border-radius: 50%;
+  font-size: 18px;
+}
+.btn-full { width: 100%; }
+
+/* ── Inputs ── */
+.input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+input[type="text"], textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  background: var(--bg-sunken);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  transition: border-color .12s;
+  outline: none;
+}
+input[type="text"]:focus, textarea:focus {
+  border-color: var(--olive-muted);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--olive-muted) 20%, transparent);
+}
+textarea { resize: vertical; min-height: 80px; }
+
+/* ── Status pills ── */
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.pill-noun    { background: color-mix(in srgb, var(--olive-pale) 60%, transparent); color: var(--olive-deep); }
+.pill-verb    { background: color-mix(in srgb, var(--earth-blush) 40%, transparent); color: var(--earth-sienna); }
+.pill-adj     { background: color-mix(in srgb, var(--earth-amber) 30%, transparent); color: var(--earth-warm); }
+.pill-adv     { background: color-mix(in srgb, var(--olive-soft) 50%, transparent); color: var(--olive-deep); }
+.pill-other   { background: var(--bg-sunken); color: var(--text-muted); }
+
+/* ── Add Word panel ── */
+#panel-add .search-wrap {
+  margin-bottom: 20px;
+}
+.mic-btn {
+  flex-shrink: 0;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .12s, border-color .12s;
+}
+.mic-btn[hidden] { display: none; }
+.mic-btn.listening {
+  background: var(--wrong-bg);
+  border-color: var(--wrong);
+  animation: pulse 1s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb,var(--wrong) 30%,transparent); }
+  50% { transform: scale(1.05); box-shadow: 0 0 0 6px transparent; }
+}
+
+/* Word result card */
+.word-header {
+  margin-bottom: 16px;
+}
+.word-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+.word-phonetic {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.pos-section { margin-bottom: 18px; }
+.pos-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.def-list { list-style: none; }
+.def-item {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.def-item:last-child { border-bottom: none; }
+.def-num {
+  display: inline-block;
+  width: 20px;
+  color: var(--olive-soft);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.example {
+  font-style: italic;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  padding-left: 20px;
+}
+
+.etymology-block {
+  background: var(--bg-sunken);
+  border-left: 3px solid var(--olive-soft);
+  border-radius: 0 var(--r) var(--r) 0;
+  padding: 12px 14px;
+  margin-top: 14px;
+}
+.etymology-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--olive-muted);
+  margin-bottom: 5px;
+}
+.etymology-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Edit mode */
+.def-edit-area {
+  background: var(--bg-sunken);
+  border: 1.5px solid var(--olive-soft);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text-primary);
+  width: 100%;
+  min-height: 90px;
+  resize: vertical;
+  margin-top: 4px;
+}
+
+/* Loading shimmer */
+.shimmer {
+  background: linear-gradient(90deg, var(--bg-sunken) 25%, var(--border-light) 50%, var(--bg-sunken) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 6px;
+  height: 16px;
+  margin-bottom: 8px;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ── Learn panel ── */
+.batch-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.batch-dots {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.batch-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background .2s;
+}
+.batch-dot.learned { background: var(--olive-soft); }
+.batch-dot.current { background: var(--olive-mid); }
+.batch-dot.quizzing { background: var(--earth-amber); }
+
+.flashcard {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-lg);
+  min-height: 260px;
+  padding: 28px 24px;
+  margin-bottom: 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.flashcard-mode {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.flashcard-word {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--olive-mid);
+  margin-bottom: 10px;
+  text-wrap: balance;
+}
+.flashcard-def {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.flashcard-pos {
+  margin-top: 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.flashcard-etym {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-style: italic;
+  border-top: 1px solid var(--border-light);
+  padding-top: 10px;
+  line-height: 1.5;
+}
+
+/* Quiz mode */
+.quiz-answer-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.quiz-input {
+  flex: 1;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--r);
+  font-size: 16px;
+  font-family: var(--font-display);
+  background: var(--bg-sunken);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color .15s;
+}
+.quiz-input:focus { border-color: var(--olive-muted); }
+.quiz-input.correct { border-color: var(--correct); background: var(--correct-bg); }
+.quiz-input.wrong { border-color: var(--wrong); background: var(--wrong-bg); }
+
+.quiz-feedback {
+  padding: 12px 16px;
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  display: none;
+}
+.quiz-feedback.correct { background: var(--correct-bg); color: var(--correct); display: block; }
+.quiz-feedback.wrong   { background: var(--wrong-bg);   color: var(--wrong);   display: block; }
+
+/* Learn controls */
+.learn-controls {
+  display: flex;
+  gap: 10px;
+}
+
+/* Word list in library */
+.word-list-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-light);
+  gap: 10px;
+  cursor: pointer;
+}
+.word-list-item:last-child { border-bottom: none; }
+.word-list-word {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--olive-mid);
+  min-width: 100px;
+}
+.word-list-def {
+  font-size: 13px;
+  color: var(--text-muted);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.word-list-actions { display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
+
+/* ── Profile panel ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  text-align: center;
+}
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--olive-mid);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.word-rank-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-light);
+  gap: 10px;
+}
+.word-rank-item:last-child { border-bottom: none; }
+.rank-word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--olive-mid);
+  min-width: 110px;
+}
+.rank-bar-wrap {
+  flex: 1;
+  height: 6px;
+  background: var(--bg-sunken);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.rank-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .4s;
+}
+.rank-bar.good { background: var(--correct); }
+.rank-bar.bad  { background: var(--wrong); }
+.rank-pct {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ── Toasts ── */
+#toast-wrap {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom,0px) + 20px);
+  left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 999; pointer-events: none;
+  width: calc(100% - 40px); max-width: 360px;
+}
+.toast {
+  padding: 11px 16px;
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .2s, transform .2s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.info  { background: var(--olive-mid); color: var(--text-inverse); }
+.toast.good  { background: var(--correct); color: #fff; }
+.toast.bad   { background: var(--wrong); color: #fff; }
+
+/* ── Empty states ── */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-muted);
+}
+.empty-state-icon { font-size: 48px; margin-bottom: 14px; }
+.empty-state-title { font-family: var(--font-display); font-size: 20px; color: var(--text-secondary); margin-bottom: 8px; }
+.empty-state-desc  { font-size: 14px; line-height: 1.6; }
+
+/* ── Batch announce banner ── */
+.batch-announce {
+  background: linear-gradient(135deg, var(--olive-pale), var(--olive-whisper));
+  border: 1px solid var(--olive-soft);
+  border-radius: var(--r-lg);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.batch-announce-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--olive-mid);
+  margin-bottom: 6px;
+}
+.batch-announce-sub { font-size: 14px; color: var(--text-secondary); }
+
+/* ── Misc ── */
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 20px 0 10px;
+}
+.divider { border: none; border-top: 1px solid var(--border-light); margin: 16px 0; }
+.text-muted { color: var(--text-muted); }
+.text-sm { font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms!important; transition-duration: .01ms!important; }
+}
+</style>
+
+
+</head>
+<body>
+<!-- App shell -->
+<div id="app">
+  <nav id="topnav">
+    <div class="nav-logo">
+      <span class="nav-logo-leaf">🌿</span> Lexicon
+    </div>
+    <button class="nav-tab active" data-panel="add">Add Word</button>
+    <button class="nav-tab" data-panel="learn">Learn</button>
+    <button class="nav-tab" data-panel="library">Library</button>
+    <button class="nav-tab" data-panel="profile">Profile</button>
+  </nav>
+
+  <!-- ── ADD WORD panel ── -->
+  <div class="panel active" id="panel-add">
+    <div class="search-wrap">
+      <div class="card-title">Look up a word</div>
+      <div class="input-row">
+        <input type="text" id="word-input" placeholder="Enter a word…" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="mic-btn" id="mic-btn" title="Speak a word">🎙️</button>
+        <button class="btn btn-primary" id="search-btn">Search</button>
+      </div>
+      <div id="mic-status" style="font-size:12px;color:var(--text-muted);margin-top:5px;min-height:16px;"></div>
+    </div>
+
+    <div id="result-area"></div>
+  </div>
+
+  <!-- ── LEARN panel ── -->
+  <div class="panel" id="panel-learn">
+    <div id="learn-area">
+      <div class="empty-state">
+        <div class="empty-state-icon">📖</div>
+        <div class="empty-state-title">No words yet</div>
+        <div class="empty-state-desc">Add at least one word from the Add Word tab to begin your learning journey.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LIBRARY panel ── -->
+  <div class="panel" id="panel-library">
+    <div class="card-title">Your vocabulary</div>
+    <div id="library-list"></div>
+  </div>
+
+  <!-- ── PROFILE panel ── -->
+  <div class="panel" id="panel-profile">
+    <div class="card-title" style="margin-bottom:14px">Your stats</div>
+    <div class="stat-grid" id="stat-tiles"></div>
+    <div id="mastered-section"></div>
+    <div id="struggling-section"></div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-wrap"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   STATE & STORAGE
+═══════════════════════════════════════════════════════ */
+const DB_KEY = 'lexicon_v1';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { words: {}, batchProgress: { learnedCount: 0, phase: 'learn', currentWordIdx: 0, quizOrder: [], quizIdx: 0 } };
+}
+
+function saveState() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+let state = loadState();
+
+/* ═══════════════════════════════════════════════════════
+   DICTIONARY API
+═══════════════════════════════════════════════════════ */
+function friendlyError(e) {
+  const c = e && e.code;
+  if (c === 'not_found') {
+    return e.suggestion
+      ? `No dictionary entry found. Did you mean "${e.suggestion}"?`
+      : 'No dictionary entry found. Check the spelling and try again.';
+  }
+  if (c === 'network') return 'Could not reach the dictionary. Check your internet connection and try again.';
+  if (c === 'not_granted') return 'Lookups need your permission to use Claude. Reload the page and choose Allow when asked.';
+  if (c === 'rate_limited') return 'Too many lookups right now. Wait a moment and try again.';
+  if (c === 'unavailable' || c === 'sampling_disabled' || c === 'capability_disabled' || c === 'not_declared' || c === 'capability_removed') {
+    return 'Word lookup is not available in this view. Open the page in claude.ai while signed in.';
+  }
+  if (c === 'session_expired') return 'Your session expired. Reload the page and sign in again.';
+  return 'The lookup did not come back cleanly. Try the search again.';
+}
+
+/* ── Outside Claude: real dictionary data ─────────────────────────
+   Definitions: the Free Dictionary API (api.dictionaryapi.dev), a free
+   service built on Wiktionary. Etymology: the English Wiktionary page for
+   the word, read through Wiktionary's public API. Both accept requests from
+   any website, so this works from a local file or any host you put it on.
+   Inside Claude's viewer, outside requests are blocked, so the page asks
+   Claude instead (lookupViaClaude below). */
+const insideClaude = typeof window.claude?.use === 'function';
+
+async function fetchDefinition(word) {
+  if (insideClaude) return lookupViaClaude(word);
+  return lookupViaDictionaryApi(word);
+}
+
+async function lookupViaDictionaryApi(word) {
+  const w = word.trim().toLowerCase().replace(/[^\p{L}\s'-]/gu, '').slice(0, 40);
+  if (!w) throw { code: 'not_found' };
+
+  const etymPromise = fetchEtymology(w);   // runs alongside the definition request
+  let res;
+  try {
+    res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w));
+  } catch (e) { throw { code: 'network' }; }
+  if (res.status === 404) throw { code: 'not_found' };
+  if (!res.ok) throw { code: 'network' };
+  let entries;
+  try { entries = await res.json(); } catch (e) { throw { code: 'network' }; }
+  if (!Array.isArray(entries) || !entries.length) throw { code: 'not_found' };
+
+  // Some words come back as several entries (one per etymology). Merge them
+  // so every use of the word shows up.
+  const merged = {
+    word: entries[0].word || w,
+    phonetic: (entries.find(e => e.phonetic) || {}).phonetic
+      || (entries.flatMap(e => e.phonetics || []).find(p => p.text) || {}).text || '',
+    meanings: entries.flatMap(e => e.meanings || []),
+    origin: entries.map(e => e.origin).find(Boolean) || ''
+  };
+  const etym = await etymPromise;
+  if (etym) merged.origin = etym;
+  return [merged];
+}
+
+async function fetchEtymology(word) {
+  try {
+    const url = 'https://en.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&origin=*&titles='
+      + encodeURIComponent(word);
+    const res = await fetch(url);
+    if (!res.ok) return '';
+    const data = await res.json();
+    const page = Object.values((data && data.query && data.query.pages) || {})[0];
+    return extractEnglishEtymology((page && page.extract) || '');
+  } catch (e) { return ''; }
+}
+
+// Wiktionary pages hold many languages. Keep only the "English" section and
+// the "Etymology" (or "Etymology 1", "Etymology 2") parts inside it.
+function extractEnglishEtymology(text) {
+  const chunks = [];
+  let cur = [];
+  let inEnglish = false, inEtym = false;
+  const flush = () => { if (cur.length) chunks.push(cur.join(' ')); cur = []; };
+  for (const raw of String(text).split('\n')) {
+    const line = raw.trim();
+    const h2 = line.match(/^==\s*([^=].*?)\s*==$/);
+    if (h2) { flush(); inEtym = false; inEnglish = h2[1] === 'English'; continue; }
+    if (!inEnglish) continue;
+    const h = line.match(/^(={3,})\s*(.+?)\s*\1$/);
+    if (h) { flush(); inEtym = /^Etymology(\s+\d+)?$/.test(h[2]); continue; }
+    if (inEtym && line) cur.push(line);
+  }
+  flush();
+  const clean = chunks
+    .map(c => c.replace(/\s+/g, ' '))
+    .map(c => c.length > 400 ? c.slice(0, 397) + '…' : c)
+    .filter(Boolean)
+    .slice(0, 3);
+  if (!clean.length) return '';
+  return clean.length === 1 ? clean[0] : clean.map((c, i) => `(${i + 1}) ${c}`).join('  ');
+}
+
+/* Definitions come from Claude (the sample capability), because the viewer
+   blocks direct requests to outside dictionary sites. The result is shaped
+   like a dictionary API entry so parseWordData can read it unchanged. */
+async function lookupViaClaude(word) {
+  await capsReady;
+  if (!sampleFn) throw { code: 'unavailable' };
+  const clean = word.trim().replace(/[^\p{L}\s'-]/gu, '').slice(0, 40);
+  if (!clean) throw { code: 'not_found' };
+
+  const prompt =
+`You are a careful English dictionary. Look up this word: "${clean}"
+
+Reply with only one JSON object, no other text.
+
+If it is a real English word, use this shape:
+{"found":true,"word":"ephemeral","phonetic":"/ɪˈfɛm(ə)rəl/","meanings":[{"partOfSpeech":"adjective","definitions":[{"definition":"Lasting for a very short time.","example":"Fame in the age of the internet is ephemeral."}]}],"etymology":"From Greek ephemeros, 'lasting only a day', from epi- 'on' + hemera 'day'."}
+
+Rules:
+- Include one entry in "meanings" for every part of speech the word is used as (noun, verb, adjective, adverb, and so on).
+- Give up to 3 common definitions per part of speech, plain and precise, each with a short example sentence.
+- "etymology" is 1 to 3 sentences naming the source languages and roots, with the approximate century of entry into English when you know it. Use an empty string if you are not sure. Never invent a root.
+- "phonetic" is IPA between slashes.
+
+If it is not a real English word, reply {"found":false,"suggestion":"closest real word, or empty string"}.`;
+
+  const data = await sampleFn.json(prompt);
+  const meanings = Array.isArray(data && data.meanings)
+    ? data.meanings.filter(m => m && m.partOfSpeech && Array.isArray(m.definitions) && m.definitions.length)
+    : [];
+  if (!data || data.found === false || !meanings.length) {
+    throw { code: 'not_found', suggestion: (data && typeof data.suggestion === 'string') ? data.suggestion : '' };
+  }
+  return [{
+    word: String(data.word || clean).toLowerCase(),
+    phonetic: data.phonetic || '',
+    meanings,
+    origin: typeof data.etymology === 'string' ? data.etymology : ''
+  }];
+}
+
+function parseWordData(apiData) {
+  const entry = apiData[0];
+  const word = entry.word;
+  const phonetic = entry.phonetic || (entry.phonetics?.find(p=>p.text)?.text) || '';
+
+  // Collect definitions by part of speech
+  const byPos = {};
+  for (const meaning of entry.meanings || []) {
+    const pos = meaning.partOfSpeech;
+    if (!byPos[pos]) byPos[pos] = [];
+    for (const def of (meaning.definitions || []).slice(0, 3)) {
+      byPos[pos].push({ def: def.definition, example: def.example || '' });
+    }
+  }
+
+  // Etymology
+  const etym = entry.meanings?.[0]?.definitions?.[0]?.origin
+    || entry.origin
+    || apiData.map(e => e.origin).find(Boolean)
+    || '';
+
+  // Also check sourceUrls occasionally have etymology notes — skip for now
+  // Build a flat summary def for quiz purposes
+  const firstPos = Object.keys(byPos)[0] || '';
+  const firstDef = firstPos ? byPos[firstPos][0]?.def : '';
+
+  return { word, phonetic, byPos, etym, summaryDef: firstDef, summaryPos: firstPos };
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER: SEARCH RESULT
+═══════════════════════════════════════════════════════ */
+function posPillClass(pos) {
+  if (pos === 'noun') return 'pill-noun';
+  if (pos === 'verb') return 'pill-verb';
+  if (pos === 'adjective') return 'pill-adj';
+  if (pos === 'adverb') return 'pill-adv';
+  return 'pill-other';
+}
+
+function renderResult(parsed, existing) {
+  const { word, phonetic, byPos, etym } = parsed;
+  const inLibrary = !!existing;
+
+  let posHtml = '';
+  for (const [pos, defs] of Object.entries(byPos)) {
+    posHtml += `<div class="pos-section">
+      <div class="pos-label"><span class="pill ${posPillClass(pos)}">${pos}</span></div>
+      <ul class="def-list">`;
+    defs.forEach((d, i) => {
+      posHtml += `<li class="def-item"><span class="def-num">${i+1}.</span> ${esc(d.def)}
+        ${d.example ? `<div class="example">"${esc(d.example)}"</div>` : ''}
+      </li>`;
+    });
+    posHtml += `</ul></div>`;
+  }
+
+  const etymHtml = etym ? `
+    <div class="etymology-block">
+      <div class="etymology-label">Etymology</div>
+      <div class="etymology-text">${esc(etym)}</div>
+    </div>` : '';
+
+  const addBtn = inLibrary
+    ? `<button class="btn btn-sm" disabled style="opacity:.5">✓ In Library</button>`
+    : `<button class="btn btn-primary btn-sm" id="add-word-btn">+ Add to Library</button>`;
+
+  document.getElementById('result-area').innerHTML = `
+    <div class="card">
+      <div class="word-header">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div class="word-title">${esc(word)}</div>
+            ${phonetic ? `<div class="word-phonetic">${esc(phonetic)}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <a href="https://www.google.com/search?q=define+${encodeURIComponent(word)}" target="_blank" rel="noopener" class="btn btn-sm">Google ↗</a>
+            ${addBtn}
+          </div>
+        </div>
+      </div>
+      ${posHtml}
+      ${etymHtml}
+    </div>`;
+
+  if (!inLibrary) {
+    document.getElementById('add-word-btn')?.addEventListener('click', () => addWordToLibrary(parsed));
+  }
+}
+
+function renderLoading() {
+  document.getElementById('result-area').innerHTML = `
+    <div class="card">
+      <div class="shimmer" style="width:40%;height:28px;margin-bottom:12px"></div>
+      <div class="shimmer" style="width:20%;height:14px;margin-bottom:20px"></div>
+      <div class="shimmer"></div>
+      <div class="shimmer" style="width:85%"></div>
+      <div class="shimmer" style="width:70%"></div>
+    </div>`;
+}
+
+function renderError(msg) {
+  document.getElementById('result-area').innerHTML = `
+    <div class="card" style="text-align:center;padding:28px;color:var(--wrong)">
+      <div style="font-size:28px;margin-bottom:10px">🍂</div>
+      <div style="font-weight:500;margin-bottom:4px">Couldn't look that up</div>
+      <div style="font-size:13px;color:var(--text-muted)">${esc(msg)}</div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LIBRARY MANAGEMENT
+═══════════════════════════════════════════════════════ */
+function addWordToLibrary(parsed) {
+  const { word, phonetic, byPos, etym, summaryDef, summaryPos } = parsed;
+  if (state.words[word]) { toast('Already in your library', 'info'); return; }
+
+  state.words[word] = {
+    word, phonetic, byPos, etym, summaryDef, summaryPos,
+    addedDate: new Date().toISOString().slice(0, 10),
+    // User-editable custom notes per pos
+    customDefs: {},
+    stats: { shown: 0, correct: 0, incorrect: 0 }
+  };
+  saveState();
+  renderResult(parsed, true);
+  renderLibrary();
+  renderLearn();
+  toast(`"${word}" added to your library!`, 'info');
+}
+
+let pendingDelete = null;
+function deleteWord(word) {
+  // The viewer never shows confirm() dialogs, so confirm with a second tap.
+  if (pendingDelete !== word) {
+    pendingDelete = word;
+    toast(`Tap delete again to remove "${word}"`, 'info');
+    setTimeout(() => { if (pendingDelete === word) pendingDelete = null; }, 3000);
+    return;
+  }
+  pendingDelete = null;
+  delete state.words[word];
+  // Reset batch progress if word count changes significantly
+  recalibrateBatch();
+  saveState();
+  renderLibrary();
+  renderLearn();
+  renderProfile();
+  toast(`"${word}" removed`, 'info');
+}
+
+function recalibrateBatch() {
+  const count = Object.keys(state.words).length;
+  if (state.batchProgress.learnedCount > count) {
+    state.batchProgress.learnedCount = Math.max(0, count);
+    state.batchProgress.phase = 'learn';
+    state.batchProgress.currentWordIdx = 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   LIBRARY PANEL
+═══════════════════════════════════════════════════════ */
+function renderLibrary() {
+  const words = Object.values(state.words);
+  const el = document.getElementById('library-list');
+
+  if (!words.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon">📚</div>
+      <div class="empty-state-title">Your library is empty</div>
+      <div class="empty-state-desc">Search for words in the Add Word tab and add them here.</div>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = words.sort((a,b) => a.word.localeCompare(b.word)).map(w => {
+    const acc = w.stats.shown > 0 ? Math.round(w.stats.correct / w.stats.shown * 100) : null;
+    const accBadge = acc !== null ? `<span class="pill ${acc >= 70 ? 'pill-noun' : 'pill-verb'}" style="font-variant-numeric:tabular-nums">${acc}%</span>` : '';
+    const shortDef = (w.customDefs?.main || w.summaryDef || '').slice(0, 60) + ((w.summaryDef || '').length > 60 ? '…' : '');
+    return `<div class="word-list-item" data-word="${esc(w.word)}">
+      <div class="word-list-word">${esc(w.word)}</div>
+      <div class="word-list-def">${esc(shortDef)}</div>
+      ${accBadge}
+      <div class="word-list-actions">
+        <button class="btn btn-sm edit-btn" data-word="${esc(w.word)}" title="Edit">✏️</button>
+        <button class="btn btn-sm del-btn" data-word="${esc(w.word)}" title="Delete">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); deleteWord(b.dataset.word); }));
+  el.querySelectorAll('.edit-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); showEditModal(b.dataset.word); }));
+}
+
+/* ═══════════════════════════════════════════════════════
+   EDIT MODAL (inline in result area, using library panel)
+═══════════════════════════════════════════════════════ */
+function showEditModal(word) {
+  const w = state.words[word];
+  if (!w) return;
+
+  // Show inline editor in library panel
+  const area = document.getElementById('library-list');
+  const posEntries = Object.entries(w.byPos);
+  const editorHtml = `
+    <div class="card" id="edit-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="word-title" style="font-size:24px">${esc(word)}</div>
+        <button class="btn btn-sm" id="close-edit">✕ Close</button>
+      </div>
+      <div class="card-title">Definitions (edit to personalize)</div>
+      ${posEntries.map(([pos, defs], pi) => `
+        <div style="margin-bottom:14px">
+          <div class="pos-label" style="margin-bottom:6px"><span class="pill ${posPillClass(pos)}">${pos}</span></div>
+          ${defs.map((d, di) => `
+            <div style="margin-bottom:8px">
+              <div class="text-sm text-muted" style="margin-bottom:4px">Definition ${di+1}</div>
+              <textarea class="def-edit-area" data-pos="${esc(pos)}" data-idx="${di}"
+                id="def-${pi}-${di}">${esc(w.customDefs?.[pos]?.[di] ?? d.def)}</textarea>
+            </div>
+          `).join('')}
+        </div>
+      `).join('')}
+      <div class="card-title" style="margin-top:4px">Personal notes (optional)</div>
+      <textarea class="def-edit-area" id="edit-notes" placeholder="Your own mnemonics, associations, notes…">${esc(w.customDefs?.notes || '')}</textarea>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-primary btn-full" id="save-edit">Save changes</button>
+        <button class="btn btn-sm" id="close-edit2">Cancel</button>
+      </div>
+    </div>`;
+
+  area.insertAdjacentHTML('afterbegin', editorHtml);
+
+  const closeEdit = () => { document.getElementById('edit-modal')?.remove(); };
+  document.getElementById('close-edit').onclick = closeEdit;
+  document.getElementById('close-edit2').onclick = closeEdit;
+  document.getElementById('save-edit').onclick = () => {
+    if (!w.customDefs) w.customDefs = {};
+    document.querySelectorAll('.def-edit-area[data-pos]').forEach(ta => {
+      const pos = ta.dataset.pos;
+      const idx = parseInt(ta.dataset.idx);
+      if (!w.customDefs[pos]) w.customDefs[pos] = [];
+      w.customDefs[pos][idx] = ta.value.trim();
+    });
+    w.customDefs.notes = document.getElementById('edit-notes').value.trim();
+    // Also update summary def if first definition changed
+    const firstPos = Object.keys(w.byPos)[0];
+    if (firstPos && w.customDefs[firstPos]?.[0]) {
+      w.summaryDef = w.customDefs[firstPos][0];
+    }
+    saveState();
+    closeEdit();
+    toast('Definitions saved', 'good');
+    renderLibrary();
+  };
+}
+
+/* ═══════════════════════════════════════════════════════
+   BATCH LEARNING SYSTEM
+   Sequence: learn 1-3 → quiz 1-3 → learn 4-6 → quiz 1-6 → learn 7-9 → quiz 1-9 …
+═══════════════════════════════════════════════════════ */
+function getAllWords() {
+  return Object.values(state.words);
+}
+
+function getBatchState() {
+  return state.batchProgress;
+}
+
+function getWordDef(w) {
+  // Returns the best definition to show (custom or original)
+  const firstPos = Object.keys(w.byPos || {})[0] || '';
+  if (firstPos && w.customDefs?.[firstPos]?.[0]) return w.customDefs[firstPos][0];
+  return w.summaryDef || 'No definition available.';
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderLearn() {
+  const words = getAllWords();
+  const el = document.getElementById('learn-area');
+
+  if (!words.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon">📖</div>
+      <div class="empty-state-title">No words yet</div>
+      <div class="empty-state-desc">Add words from the Add Word tab to begin learning.</div>
+    </div>`;
+    return;
+  }
+
+  const bp = getBatchState();
+  const totalWords = words.length;
+
+  // Determine current phase
+  // learnedCount: how many words have been "shown" in learn mode so far
+  // After every 3 new words learned, quiz all learned so far
+  // phase: 'learn' | 'quiz' | 'done-batch'
+
+  if (bp.phase === 'learn') {
+    renderLearnPhase(words, el);
+  } else if (bp.phase === 'quiz') {
+    renderQuizPhase(words, el);
+  } else if (bp.phase === 'batch-complete') {
+    renderBatchComplete(words, el);
+  } else if (bp.phase === 'all-done') {
+    renderAllDone(words, el);
+  }
+}
+
+function renderBatchDots(words) {
+  const bp = state.batchProgress;
+  const total = words.length;
+  const learned = bp.learnedCount;
+  let html = '<div class="batch-dots">';
+  for (let i = 0; i < total; i++) {
+    let cls = 'batch-dot';
+    if (i < learned - (bp.phase === 'quiz' ? 0 : 1)) cls += ' learned';
+    else if (i === learned && bp.phase === 'learn') cls += ' current';
+    else if (bp.phase === 'quiz') cls += ' quizzing';
+    html += `<div class="${cls}"></div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderLearnPhase(words, el) {
+  const bp = state.batchProgress;
+  const idx = bp.learnedCount; // next word to learn
+  if (idx >= words.length) {
+    // All words learned, do final quiz
+    startQuiz(words);
+    return;
+  }
+
+  const w = words[idx];
+  const def = getWordDef(w);
+  const posEntries = Object.entries(w.byPos || {}).slice(0, 4);
+
+  // Batch label
+  const batchNum = Math.floor(idx / 3) + 1;
+  const posInBatch = (idx % 3) + 1;
+  const isNewBatch = posInBatch === 1 && idx > 0;
+  const bannerHtml = (posInBatch === 1 && idx < 3)
+    ? `<div class="batch-announce"><div class="batch-announce-title">Let's start learning!</div><div class="batch-announce-sub">Study each word carefully, then you'll be quizzed.</div></div>`
+    : (posInBatch === 1 && idx >= 3)
+    ? `<div class="batch-announce"><div class="batch-announce-title">New batch — words ${idx+1}–${Math.min(idx+3,words.length)}</div><div class="batch-announce-sub">Great work! Here are your next words to learn.</div></div>`
+    : '';
+
+  const posHtml = posEntries.map(([pos, defs]) => {
+    const defText = w.customDefs?.[pos]?.[0] || defs[0]?.def || '';
+    return `<div style="margin-bottom:8px"><span class="pill ${posPillClass(pos)}">${pos}</span> <span style="font-size:14px;color:var(--text-secondary);margin-left:6px">${esc(defText)}</span></div>`;
+  }).join('');
+
+  const etymHtml = w.etym
+    ? `<div class="flashcard-etym">🌱 <em>${esc(w.etym.slice(0, 180))}${w.etym.length > 180 ? '…' : ''}</em></div>`
+    : '';
+
+  el.innerHTML = `
+    <div class="batch-progress">
+      ${renderBatchDots(words)}
+      <div class="text-sm text-muted" style="white-space:nowrap">Word ${idx+1} of ${words.length}</div>
+    </div>
+    ${bannerHtml}
+    <div class="flashcard">
+      <div class="flashcard-mode">📖 Study</div>
+      <div class="flashcard-word">${esc(w.word)}</div>
+      ${w.phonetic ? `<div class="word-phonetic" style="margin-bottom:12px">${esc(w.phonetic)}</div>` : ''}
+      <div>${posHtml}</div>
+      ${etymHtml}
+    </div>
+    <div class="learn-controls">
+      <button class="btn btn-primary btn-full" id="next-learn-btn">
+        ${idx < words.length - 1 ? 'Next word →' : 'Start quiz'}
+      </button>
+    </div>
+    <p class="text-sm text-muted" style="text-align:center;margin-top:12px">
+      ${posInBatch < 3 && idx < words.length - 1 ? `${3 - posInBatch} more word${3-posInBatch===1?'':'s'} before quiz` : 'Quiz begins after this word'}
+    </p>`;
+
+  document.getElementById('next-learn-btn').onclick = () => {
+    state.batchProgress.learnedCount++;
+    const newIdx = state.batchProgress.learnedCount;
+    const isEndOfBatch = newIdx % 3 === 0 || newIdx >= words.length;
+    if (isEndOfBatch) {
+      startQuiz(words);
+    } else {
+      saveState();
+      renderLearn();
+    }
+  };
+}
+
+function startQuiz(words) {
+  const bp = state.batchProgress;
+  const quizWords = words.slice(0, bp.learnedCount);
+  bp.quizOrder = shuffle(quizWords.map((_, i) => i));
+  bp.quizIdx = 0;
+  bp.phase = 'quiz';
+  saveState();
+  renderLearn();
+}
+
+function renderQuizPhase(words, el) {
+  const bp = state.batchProgress;
+  const quizWords = words.slice(0, bp.learnedCount);
+  const qIdx = bp.quizIdx;
+
+  if (qIdx >= bp.quizOrder.length) {
+    // Quiz complete
+    bp.phase = 'batch-complete';
+    bp.batchScore = bp._batchCorrect || 0;
+    bp.batchTotal = bp.quizOrder.length;
+    delete bp._batchCorrect;
+    if (bp.learnedCount >= words.length) {
+      bp.phase = 'all-done';
+    }
+    saveState();
+    renderLearn();
+    return;
+  }
+
+  const wordIdx = bp.quizOrder[qIdx];
+  const w = quizWords[wordIdx];
+  const def = getWordDef(w);
+
+  el.innerHTML = `
+    <div class="batch-progress">
+      ${renderBatchDots(words)}
+      <div class="text-sm text-muted" style="white-space:nowrap">Quiz ${qIdx+1}/${bp.quizOrder.length}</div>
+    </div>
+    <div class="flashcard" style="border-color:var(--earth-amber)">
+      <div class="flashcard-mode">✏️ Quiz — what's the word?</div>
+      <div class="flashcard-def">${esc(def)}</div>
+      ${w.summaryPos ? `<div class="flashcard-pos"><span class="pill ${posPillClass(w.summaryPos)}">${w.summaryPos}</span></div>` : ''}
+    </div>
+    <div id="quiz-feedback" class="quiz-feedback"></div>
+    <div class="quiz-answer-row">
+      <input type="text" class="quiz-input" id="quiz-input" placeholder="Type the word…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <button class="mic-btn" id="quiz-mic-btn" title="Speak your answer">🎙️</button>
+    </div>
+    <div class="learn-controls">
+      <button class="btn btn-primary btn-full" id="submit-quiz-btn">Check answer</button>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:10px">
+      <button class="btn btn-sm" id="skip-quiz-btn">Skip (show answer)</button>
+    </div>`;
+
+  const input = document.getElementById('quiz-input');
+  input.focus();
+
+  let answered = false;
+
+  function checkAnswer(userAnswer) {
+    if (answered) {
+      // Move to next
+      bp.quizIdx++;
+      saveState();
+      renderLearn();
+      return;
+    }
+    answered = true;
+    const correct = userAnswer.trim().toLowerCase() === w.word.toLowerCase();
+
+    // Record stats
+    w.stats.shown++;
+    if (!bp._batchCorrect) bp._batchCorrect = 0;
+    if (correct) {
+      w.stats.correct++;
+      bp._batchCorrect++;
+    } else {
+      w.stats.incorrect++;
+    }
+    saveState();
+
+    const fb = document.getElementById('quiz-feedback');
+    const qi = document.getElementById('quiz-input');
+
+    if (correct) {
+      fb.className = 'quiz-feedback correct';
+      fb.textContent = '✓ Correct! Well done.';
+      qi.className = 'quiz-input correct';
+    } else {
+      fb.className = 'quiz-feedback wrong';
+      fb.textContent = `✗ The answer was "${w.word}". Keep at it!`;
+      qi.className = 'quiz-input wrong';
+    }
+
+    document.getElementById('submit-quiz-btn').textContent = 'Next →';
+    renderProfile();
+  }
+
+  document.getElementById('submit-quiz-btn').onclick = () => checkAnswer(input.value);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(input.value); });
+  document.getElementById('skip-quiz-btn').onclick = () => checkAnswer('__skip__');
+
+  // Voice for quiz
+  setupMic('quiz-mic-btn', (transcript) => {
+    input.value = transcript;
+    checkAnswer(transcript);
+  });
+}
+
+function renderBatchComplete(words, el) {
+  const bp = state.batchProgress;
+  const pct = bp.batchTotal > 0 ? Math.round(bp.batchScore / bp.batchTotal * 100) : 0;
+  const nextBatchStart = bp.learnedCount;
+  const remaining = words.length - nextBatchStart;
+
+  el.innerHTML = `
+    <div class="batch-announce" style="margin-bottom:16px">
+      <div class="batch-announce-title">Batch complete! 🌿</div>
+      <div class="batch-announce-sub">You scored ${bp.batchScore}/${bp.batchTotal} (${pct}%) on this round.</div>
+    </div>
+    ${remaining > 0
+      ? `<div class="card">
+          <div class="card-title">What's next</div>
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:14px">You have <strong>${remaining}</strong> more word${remaining>1?'s':''} to learn. Ready for the next batch?</p>
+          <button class="btn btn-primary btn-full" id="continue-btn">Continue learning →</button>
+        </div>`
+      : `<div class="card">
+          <p style="font-size:14px;color:var(--text-secondary);margin-bottom:14px">You've studied all your words! Add more to keep growing your vocabulary.</p>
+          <button class="btn btn-primary btn-full" id="restart-btn">Review all words again</button>
+        </div>`
+    }`;
+
+  if (remaining > 0) {
+    document.getElementById('continue-btn').onclick = () => {
+      bp.phase = 'learn';
+      saveState();
+      renderLearn();
+    };
+  } else {
+    document.getElementById('restart-btn').onclick = () => {
+      bp.learnedCount = 0;
+      bp.phase = 'learn';
+      bp.currentWordIdx = 0;
+      saveState();
+      renderLearn();
+    };
+  }
+}
+
+function renderAllDone(words, el) {
+  el.innerHTML = `
+    <div class="batch-announce">
+      <div class="batch-announce-title">You've mastered the set! 🏆</div>
+      <div class="batch-announce-sub">All ${words.length} words reviewed. Add new words to keep growing.</div>
+    </div>
+    <div class="card">
+      <button class="btn btn-primary btn-full" id="restart-all-btn">Review everything again</button>
+    </div>`;
+  document.getElementById('restart-all-btn').onclick = () => {
+    state.batchProgress = { learnedCount: 0, phase: 'learn', currentWordIdx: 0, quizOrder: [], quizIdx: 0 };
+    saveState();
+    renderLearn();
+  };
+}
+
+/* ═══════════════════════════════════════════════════════
+   PROFILE PANEL
+═══════════════════════════════════════════════════════ */
+function renderProfile() {
+  const words = getAllWords();
+  const tiles = document.getElementById('stat-tiles');
+  const masteredSec = document.getElementById('mastered-section');
+  const strugglingSec = document.getElementById('struggling-section');
+
+  if (!words.length) {
+    tiles.innerHTML = '';
+    masteredSec.innerHTML = '';
+    strugglingSec.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🌱</div><div class="empty-state-title">No stats yet</div><div class="empty-state-desc">Add words and start learning to see your stats here.</div></div>`;
+    return;
+  }
+
+  const totalWords = words.length;
+  const totalShown = words.reduce((s, w) => s + w.stats.shown, 0);
+  const totalCorrect = words.reduce((s, w) => s + w.stats.correct, 0);
+  const pct = totalShown > 0 ? Math.round(totalCorrect / totalShown * 100) : 0;
+
+  tiles.innerHTML = `
+    <div class="stat-tile">
+      <div class="stat-num">${totalWords}</div>
+      <div class="stat-label">Words in library</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-num">${pct}<span style="font-size:18px">%</span></div>
+      <div class="stat-label">Overall accuracy</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-num">${totalCorrect}</div>
+      <div class="stat-label">Correct answers</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-num">${totalShown}</div>
+      <div class="stat-label">Total quizzes</div>
+    </div>`;
+
+  // Words with stats
+  const withStats = words.filter(w => w.stats.shown > 0);
+  withStats.sort((a, b) => (b.stats.correct/Math.max(b.stats.shown,1)) - (a.stats.correct/Math.max(a.stats.shown,1)));
+
+  if (!withStats.length) {
+    masteredSec.innerHTML = '';
+    strugglingSec.innerHTML = `<div class="text-sm text-muted" style="text-align:center;padding:16px">Quiz some words to see your performance breakdown.</div>`;
+    return;
+  }
+
+  const top = withStats.slice(0, 5);
+  const bottom = [...withStats].sort((a, b) => (a.stats.correct/Math.max(a.stats.shown,1)) - (b.stats.correct/Math.max(b.stats.shown,1))).slice(0, 5);
+
+  function wordRankRows(list, barClass) {
+    return list.map(w => {
+      const acc = Math.round(w.stats.correct / Math.max(w.stats.shown, 1) * 100);
+      return `<div class="word-rank-item">
+        <div class="rank-word">${esc(w.word)}</div>
+        <div class="rank-bar-wrap"><div class="rank-bar ${barClass}" style="width:${acc}%"></div></div>
+        <div class="rank-pct" style="color:var(--${barClass === 'good' ? 'correct' : 'wrong'})">${acc}%</div>
+      </div>`;
+    }).join('');
+  }
+
+  masteredSec.innerHTML = `
+    <div class="card">
+      <div class="card-title">Most accurate 🟢</div>
+      ${wordRankRows(top, 'good')}
+    </div>`;
+
+  strugglingSec.innerHTML = `
+    <div class="card">
+      <div class="card-title">Needs more practice 🔴</div>
+      ${wordRankRows(bottom, 'bad')}
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════
+   VOICE / SPEECH RECOGNITION
+═══════════════════════════════════════════════════════ */
+/* The viewer's sandbox refuses the browser microphone, so voice goes through
+   the dictation capability. Both capabilities resolve a moment after load;
+   the page works by keyboard until then (and without them). */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRecognition = null;
+
+// Outside Claude: the browser's own speech recognition (Chrome, Edge, Safari).
+function startBrowserVoice(btn, btnId, onResult) {
+  if (activeRecognition) { activeRecognition.stop(); return; }
+  const rec = new SpeechRec();
+  activeRecognition = rec;
+  rec.lang = 'en-US';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  let heard = '';
+  btn.classList.add('listening');
+  btn.textContent = '⏹️';
+  if (btnId === 'mic-btn') document.getElementById('mic-status').textContent = 'Listening… say one word';
+  rec.onresult = (e) => { heard = e.results[0][0].transcript; };
+  rec.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Microphone access was blocked. You can still type.', 'bad');
+    else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('Voice entry hit a problem. Try again.', 'bad');
+  };
+  rec.onend = () => {
+    activeRecognition = null;
+    btn.classList.remove('listening');
+    btn.textContent = '🎙️';
+    if (btnId === 'mic-btn') document.getElementById('mic-status').textContent = '';
+    const clean = heard.replace(/[^\p{L}\s'-]/gu, '').trim();
+    if (clean) onResult(clean);
+  };
+  try { rec.start(); } catch (e) { rec.onend(); }
+}
+
+// Inside Claude: the dictation capability (below).
+let micTarget = null;
+let sampleFn = null;
+let dictationApi = null;
+let capsDone = false;
+
+const capsReady = (async () => {
+  try { sampleFn = (await window.claude?.use('sample')) || null; } catch (e) { sampleFn = null; }
+  try { dictationApi = (await window.claude?.use('dictation')) || null; } catch (e) { dictationApi = null; }
+  capsDone = true;
+
+  if (!dictationApi) {
+    if (insideClaude || !SpeechRec) document.querySelectorAll('.mic-btn').forEach(b => { b.hidden = true; });
+    return;
+  }
+  dictationApi.onPartial(({ text }) => {
+    if (micTarget && micTarget.btn.id === 'mic-btn' && text) {
+      document.getElementById('mic-status').textContent = 'Hearing: ' + text;
+    }
+  });
+  dictationApi.onFinal(({ text }) => {
+    if (!micTarget) return;
+    micTarget.heard += text;
+    dictationApi.stop().catch(() => {});   // one word per tap
+  });
+  dictationApi.onState(({ state, reason }) => {
+    if (state !== 'idle' || !micTarget) return;
+    const t = micTarget;
+    micTarget = null;
+    t.btn.classList.remove('listening');
+    t.btn.textContent = '🎙️';
+    if (t.btn.id === 'mic-btn') document.getElementById('mic-status').textContent = '';
+    const heard = t.heard.replace(/[^\p{L}\s'-]/gu, '').trim();
+    if (heard) t.onResult(heard);
+    else if (reason === 'not_granted') toast('Microphone access was declined. You can still type.', 'bad');
+    else if (reason === 'rate_limited' || reason === 'upstream_error') toast('Voice entry hit a problem. Try again.', 'bad');
+  });
+})();
+
+function setupMic(btnId, onResult) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (capsDone && !dictationApi && (insideClaude || !SpeechRec)) { btn.hidden = true; return; }
+
+  btn.addEventListener('click', () => {
+    if (!dictationApi) {
+      if (!insideClaude && SpeechRec) startBrowserVoice(btn, btnId, onResult);   // start() must run inside the click
+      else toast('Voice entry is not available here. Type the word instead.', 'info');
+      return;
+    }
+    if (micTarget) { dictationApi.stop().catch(() => {}); return; }
+
+    micTarget = { btn, onResult, heard: '' };
+    btn.classList.add('listening');
+    btn.textContent = '⏹️';
+    if (btnId === 'mic-btn') document.getElementById('mic-status').textContent = 'Listening… say one word';
+    // start() must run synchronously inside the click, so nothing is awaited above.
+    dictationApi.start().catch(() => {
+      if (micTarget && micTarget.btn === btn && !dictationApi.active()) {
+        micTarget = null;
+        btn.classList.remove('listening');
+        btn.textContent = '🎙️';
+        if (btnId === 'mic-btn') document.getElementById('mic-status').textContent = '';
+      }
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════
+   SEARCH HANDLER
+═══════════════════════════════════════════════════════ */
+async function handleSearch(word) {
+  word = word.trim();
+  if (!word) return;
+  renderLoading();
+  try {
+    const data = await fetchDefinition(word);
+    const parsed = parseWordData(data);
+    const existing = state.words[parsed.word];
+    renderResult(parsed, existing);
+  } catch (e) {
+    renderError(friendlyError(e));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════════════════ */
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    const panel = document.getElementById('panel-' + tab.dataset.panel);
+    panel?.classList.add('active');
+
+    if (tab.dataset.panel === 'library') renderLibrary();
+    if (tab.dataset.panel === 'learn')   renderLearn();
+    if (tab.dataset.panel === 'profile') renderProfile();
+  });
+});
+
+/* ═══════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════ */
+function toast(msg, type = 'info') {
+  const wrap = document.getElementById('toast-wrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  requestAnimationFrame(() => { el.classList.add('show'); });
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 300);
+  }, 2600);
+}
+
+/* ═══════════════════════════════════════════════════════
+   ESCAPE HELPER
+═══════════════════════════════════════════════════════ */
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;');
+}
+
+/* ═══════════════════════════════════════════════════════
+   WIRING
+═══════════════════════════════════════════════════════ */
+// Search button
+document.getElementById('search-btn').addEventListener('click', () => {
+  handleSearch(document.getElementById('word-input').value);
+});
+
+// Enter key
+document.getElementById('word-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleSearch(e.target.value);
+});
+
+// Microphone for search
+setupMic('mic-btn', (transcript) => {
+  document.getElementById('word-input').value = transcript;
+  document.getElementById('mic-status').textContent = `Heard: "${transcript}"`;
+  setTimeout(() => handleSearch(transcript), 400);
+});
+
+// Initial render
+renderLibrary();
+renderProfile();
+</script>
+
+</body>
+</html>
